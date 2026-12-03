@@ -9,7 +9,16 @@ Particle Atlas is a collection of interactive nature studies drawn with code. Th
 | `lily.html` | Speckled pink lilies with long stamens | Move the pointer to tilt. Press Space to pause or resume. |
 | `jasmine.html` | Five-petaled ivory blossoms with pale gold centers | Move the pointer to tilt. Press Space to pause or resume. |
 | `rose.html` | Crimson roses with petals arranged in overlapping spirals | Move the pointer to tilt. Press Space to pause or resume. |
-| `flower-garden.html` | A jasmine bud that blooms and transforms into a rose, then a lily | Click or tap to advance. Click again after the lily to return to the bud. |
+| [flowergarden.html](flowergarden.html) | A jasmine bud that blooms and transforms into a rose, then a lily | Click or tap to advance. Click again after the lily to return to the bud. |
+
+## Creature studies
+
+Both animations start automatically when opened in a WebGL-enabled browser.
+
+| File | Particles | Animation |
+| --- | ---: | --- |
+| [butterfly.html](butterfly.html) | 37,080 | Blue and violet particles trace the butterfly’s body, antennae, and mirrored wing patterns. The wings fold and open in 3D. |
+| [jellyfish.html](jellyfish.html) | 29,660 | A blue jellyfish pulses upward with rippling tentacles. Glitter lingers in its wake, then fades. |
 
 ## Run an artwork
 
