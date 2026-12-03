@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blue Drift</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#020e22}canvas{display:block;width:100vw;height:100dvh}</style></head>
+<body><canvas aria-label="A luminous blue jellyfish swims upward, shedding glitter."></canvas><script>
+const canvas = document.querySelector('canvas'), pen = canvas.getContext('2d');
+let width,height,unit,last=0,time=0;
+function resize(){
+  width=canvas.clientWidth; height=canvas.clientHeight; unit=Math.min(width,height);
+  const d=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(width*d); canvas.height=Math.round(height*d); pen.setTransform(d,0,0,d,0,0);
+}
+addEventListener('resize',resize); resize();
+const tau=2*Math.PI;
+function dot(x,y,r,color){
+  pen.fillStyle=color;pen.beginPath();pen.arc(x,y,r,0,tau);pen.fill();
+}
+
+const glitter=[], ocean=Array.from({length:120},()=>[Math.random(),Math.random(),Math.random()]);
+let rise=.40;
+function draw(dt){
+ const pulse=(1+Math.sin(3*time))/2, scale=unit*.17;
+ rise+=dt*(.045+.055*pulse)*unit/height;
+ if(rise>1+2.7*scale/height)rise=-1.2*scale/height;
+ const x=width*(.5+.12*Math.sin(time*.36)), y=height*(1-rise);
+ const sea=pen.createRadialGradient(x,y,0,x,y,Math.max(width,height)*.8);
+ sea.addColorStop(0,'#103559');sea.addColorStop(1,'#010916');pen.fillStyle=sea;pen.fillRect(0,0,width,height);
+ for(const [a,b,c] of ocean)dot(a*width,((b+time*.005*(1+c))%1)*height,.5+c,'#467697');
+ const count=dt*(60+60*pulse);
+ for(let k=0;k<Math.floor(count)+(Math.random()<count%1?1:0);k++){
+   glitter.push({x:x+(Math.random()-.5)*scale,y:y+scale*(.6+Math.random()*1.25),age:0,life:2+Math.random()*2,v:Math.random()-.5,phase:Math.random()*tau});
+ }
+ for(let i=glitter.length-1;i>=0;i--){
+   const g=glitter[i];g.age+=dt;if(g.age>=g.life){glitter.splice(i,1);continue}
+   g.y+=dt*unit*.025;g.x+=dt*unit*.025*(g.v+Math.sin(time+g.phase));
+   pen.globalAlpha=(1-g.age/g.life)*(.55+.45*Math.sin(5*time+g.phase));
+   dot(g.x,g.y,1.1,'#b3faff');
+   if(Math.cos(5*time+g.phase)>.91){pen.fillStyle='#dbffff';pen.fillRect(g.x-3,g.y-.5,6,1);pen.fillRect(g.x-.5,g.y-3,1,6)}
+ }
+ pen.globalAlpha=1;pen.save();pen.translate(x,y);pen.scale(scale,scale);
+ const spread=.95-.17*pulse;
+ for(let j=0;j<29;j++){
+   const a=j/28*2-1;pen.beginPath();
+   for(let n=0;n<=45;n++){const u=n/45;
+     const xx=a*spread*(.90-.4*u)+u*(.18*Math.sin(7*u-time*2+a*6)+.12*Math.sin(time+a));
+     const yy=.12+u*(1.35+.65*Math.cos(j*2.3));
+     if(!n)pen.moveTo(xx,yy);else pen.lineTo(xx,yy);
+   }
+   pen.lineWidth=j%4===0?.016:.006;pen.strokeStyle=j%4===0?'#6cbeed':'#4072af';pen.stroke();
+ }
+ pen.scale(spread,1);const bell=pen.createLinearGradient(0,-1,0,.25);
+ bell.addColorStop(0,'#abfaff');bell.addColorStop(.22,'#459de6');bell.addColorStop(.75,'rgba(38,92,196,.70)');bell.addColorStop(1,'#7adeff');
+ pen.beginPath();pen.moveTo(-1,.12);pen.bezierCurveTo(-.94,-.98, .83,-1.15,1,.12);
+ for(let n=60;n>=0;n--){const u=n/60;pen.lineTo(2*u-1,.12+.055*Math.sin(7*Math.PI*u)**2)}
+ pen.closePath();pen.fillStyle=bell;pen.fill();pen.lineWidth=.013;pen.strokeStyle='#9beaff';pen.stroke();
+ for(let j=-4;j<=4;j++){pen.beginPath();pen.moveTo(0,-.69);pen.quadraticCurveTo(j*.15,-.53,j*.19,.13);pen.strokeStyle='rgba(186,244,255,.32)';pen.stroke()}
+ pen.restore();
+}
+function frame(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;time+=dt;draw(dt);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>
