@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Particle Botanicals</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#061211;color:#faf5df;font:16px Georgia,serif}canvas{display:block;width:100vw;height:100dvh;cursor:pointer}footer{position:fixed;bottom:4%;width:100%;text-align:center;pointer-events:none}button{pointer-events:auto;background:#102321;color:inherit;border:1px solid #789083;border-radius:2em;padding:.8em 1.5em;font:inherit}</style>
+<canvas aria-label="Animated flower sculpture"></canvas><footer><button>Bloom the jasmine</button></footer>
+<script>
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d'), button=document.querySelector('button');
+const tau=2*Math.PI, names=['Bloom the jasmine','Transform into a rose','Transform into a lily','Return to the jasmine bud'];
+let state=0,target=0,start=0,moving=false,seed=35;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const dots=Array.from({length:15000},()=>[random(),random(),random()*2-1,random()]);
+function petal(stage,[id,u,v,g]){
+  const rose=stage===2,lily=stage===3,count=rose?23:lily?6:5,i=Math.floor(id*count);
+  const layer=rose?Math.sqrt(i/22):1, bud=stage===0;
+  const angle=rose?i*2.4:i*tau/count;
+  const width=Math.pow(Math.sin(Math.PI*u),rose?.52:.8);
+  const radius=bud?.24*width:rose?(.09+.89*u)*layer:lily?1.05*u:u*.99;
+  const side=width*v*(bud?.09:rose?.12+.25*layer:lily?.20:.28);
+  const a=angle+(rose?.68*(1-u):.14*u);
+  const z=bud?1.05*u:rose?.32+.42*u-.47*layer*u+.09*v*v:lily?.42*Math.sin(Math.PI*u)-.17*u:.12*Math.sin(Math.PI*u)+.09*v*v;
+  const x=radius*Math.cos(a)-side*Math.sin(a), y=radius*Math.sin(a)+side*Math.cos(a);
+  const base=rose?[238,48,91]:lily?[255,124+85*Math.abs(v),171+52*Math.abs(v)]:[242,245,229];
+  if(!bud&&!rose&&u<.105){base[0]=255;base[1]=203;base[2]=87}
+  const light=(.58+.32*g+.16*Math.abs(v))*(rose?.7+.3*layer:1);
+  return [x,y*.79+z*.61,z, ...base.map(c=>Math.min(255,c*light))];
+}
+const forms=[0,1,2,3].map(s=>dots.map(d=>petal(s,d)));
+const order=forms.map(f=>f.map((_,j)=>j).sort((a,b)=>f[a][2]-f[b][2]));
+function advance(){if(moving)return;target=(state+1)%4;moving=true;start=performance.now();button.disabled=true}
+button.onclick=advance;canvas.onclick=advance;
+function resize(){const d=Math.min(devicePixelRatio,2);canvas.width=innerWidth*d;canvas.height=canvas.clientHeight*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',resize);resize();
+function draw(now){
+ const w=canvas.clientWidth,h=canvas.clientHeight,size=Math.min(w*.43,h*.34),cx=w/2,cy=h*.43;
+ ctx.clearRect(0,0,w,h);ctx.lineWidth=Math.max(2,size*.013);ctx.strokeStyle='#507356';
+ ctx.beginPath();ctx.moveTo(cx,cy);ctx.bezierCurveTo(cx-size*.14,cy+size*.5,cx+size*.22,cy+size*.85,cx+size*.06,cy+size*1.17);ctx.stroke();
+ for(const [offset,sign] of [[.68,-1],[.90,1]]){ctx.save();ctx.translate(cx+size*.066,cy+size*offset);ctx.scale(sign*size,size);ctx.fillStyle='#325e48';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(.25,-.33,.55,-.30);ctx.quadraticCurveTo(.41,-.02,0,0);ctx.fill();ctx.restore()}
+ const progress=moving?Math.min(1,(now-start)/1650):0;
+ for(const j of order[moving && progress>.5?target:state]){
+  const a=forms[state][j],b=forms[target][j],d=dots[j];
+  let t=Math.max(0,Math.min(1,(progress-.22*d[0])/.78));t=t*t*(3-2*t);
+  const drift=state===0?0:Math.sin(Math.PI*t)*.14;
+  const x=a[0]+(b[0]-a[0])*t+drift*d[2],y=a[1]+(b[1]-a[1])*t+drift*d[3];
+  const colors=[3,4,5].map(k=>Math.round(a[k]+(b[k]-a[k])*t));
+  ctx.fillStyle='rgb('+colors.join(',')+')';const r=Math.max(1,size*.006);
+  ctx.fillRect(cx+size*(x+.014*y*Math.sin(now*.0008)),cy-size*y,r,r);
+ }
+ if(moving&&progress===1){state=target;moving=false;button.disabled=false;button.textContent=names[state]}
+ requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
+</script></html>
