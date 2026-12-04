@@ -1,11 +1,16 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Iridescent Butterfly · Particle Atlas</title><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 45%,#13283d,#040816 75%);color:white}canvas{width:100vw;height:100dvh;display:block}</style></head><body><canvas aria-label="Animated butterfly made of particles"></canvas><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Iridescent Butterfly · Particle Atlas</title><style>*{box-sizing:border-box}body{margin:0;background:#030409;color:white}canvas{width:100vw;height:100dvh;display:block}</style></head><body><canvas aria-label="Animated butterfly made of particles"></canvas><script>
 const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false});
 if(!gl){document.body.textContent='Enable WebGL to view this particle artwork.';throw Error('WebGL unavailable')}
-const tau=2*Math.PI, data=[];
-function point(x,y,z,color,kind,size){data.push(x,y,z,...color,kind,size)}
+const tau=2*Math.PI;
+const particleCount=362080;
+const data=new Float32Array(particleCount*8);
+let cursor=0;
+function point(x,y,z,color,kind,size){data[cursor++]=x;data[cursor++]=y;data[cursor++]=z;
+ for(const channel of color)data[cursor++]=channel;
+ data[cursor++]=kind;data[cursor++]=size;}
 
 // Sample the two wing lobes along curved rays from the thorax.
-for(let i=0;i<17500;i++){
+for(let i=0;i<180000;i++){
  const fore=Math.random()<.63, u=Math.random(), r=Math.sqrt(Math.random());
  const angle=fore?-.08+1.10*u:-1.28+1.23*u;
  const edge=fore?.48+.66*Math.sin(Math.PI*u)**.72+.23*u:.28+.55*Math.sin(Math.PI*u)**.62;
@@ -15,7 +20,13 @@ for(let i=0;i<17500;i++){
  if(!fore)col=[.34+.20*sheen,.31+.29*(1-sheen),.85];
  if(vein<.10||r>.90)col=[.16,.15,.33];
  if(r>.916&&r<.967&&Math.sin(40*u)>.43)col=[1,.90,.69];
- for(const side of [-1,1])point(side*x,y,.075*Math.sin(Math.PI*r),col,1,1.55);
+ // Fine ridges run between the main veins, catching light at different angles.
+ const ridge=Math.cos(88*u+9*r*r);
+ const fleck=Math.random();
+ const light=(.54+.37*fleck+.18*ridge*ridge)*(1-.22*(1-r));
+ const tint=col.map(channel=>Math.min(1,channel*light+(fleck>.985?.16:0)));
+ const z=.10*Math.sin(Math.PI*r)+.014*ridge*r+.009*fleck;
+ for(const side of [-1,1])point(side*x,y,z,tint,1,.78+.64*fleck);
 }
 for(let i=0;i<1600;i++){
  const u=Math.random(),a=tau*Math.random(),w=.034*Math.sin(Math.PI*u)**.6;
@@ -27,12 +38,12 @@ for(const side of [-1,1])for(let i=0;i<240;i++){
 function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 const program=gl.createProgram();
 gl.attachShader(program,shader(gl.VERTEX_SHADER,`attribute vec3 pos,color;attribute float kind,size;uniform vec2 scale;uniform float t,pixels;varying vec4 ink;
-void main(){vec3 p=pos;float opacity=.77;float beat=.75+.65*sin(t*4.1); if(kind==1.){float a=beat*(.90+.10*abs(p.x));p.z+=abs(p.x)*sin(a);p.x*=cos(a);}p.x+=.18*p.z+.04*sin(t*.9);p.y+=.26*p.z+.035*sin(t*1.5);
-gl_Position=vec4(scale*p.xy,0.,1.);gl_PointSize=max(1.,size*pixels);ink=vec4(color,opacity);}`));
+void main(){vec3 p=pos;float opacity=.77;float beat=.57-.53*cos(t*3.3); if(kind==1.){float a=beat*(.90+.10*abs(p.x));p.z+=abs(p.x)*sin(a);p.x*=cos(a);}p.x+=.18*p.z+.04*sin(t*.9);p.y+=.26*p.z+.035*sin(t*1.5);
+gl_Position=vec4(scale*p.xy,0.,1.);gl_PointSize=max(1.,size*pixels);ink=vec4(color*(.88+.14*cos(beat+3.*p.z)),opacity);}`));
 gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec4 ink;
 void main(){float d=length(gl_PointCoord-.5)*2.;if(d>=1.)discard;gl_FragColor=vec4(ink.rgb,ink.a*(1.-smoothstep(.22,1.,d)));}`));
 gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
-gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
 for(const [name,count,offset] of [['pos',3,0],['color',3,3],['kind',1,6],['size',1,7]]){const a=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,count,gl.FLOAT,false,32,offset*4)}
 const uniform=name=>gl.getUniformLocation(program,name),time=uniform('t');
 gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
