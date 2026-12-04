@@ -17,7 +17,7 @@ Both animations start automatically when opened in a WebGL-enabled browser.
 
 | File | Particles | Animation |
 | --- | ---: | --- |
-| [butterfly.html](butterfly.html) | 37,080 | Blue and violet particles trace the butterfly’s body, antennae, and mirrored wing patterns. The wings fold and open in 3D. |
+| [butterfly.html](butterfly.html) | 362,080 | Blue and violet particles trace the butterfly’s body, antennae, and mirrored wing patterns. The wings fold and open in 3D. |
 | [jellyfish.html](jellyfish.html) | 29,660 | A blue jellyfish pulses upward with rippling tentacles. Glitter lingers in its wake, then fades. |
 
 ## Run an artwork
