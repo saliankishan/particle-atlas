@@ -1,4 +1,4 @@
-# Particle Atlas
+## Particle Atlas
 
 Particle Atlas is a collection of interactive nature studies drawn with code. Thousands of colored points trace the curl of a rose petal, the edge of a lily, or the shape of a jasmine bud. Each artwork runs in a browser as a standalone HTML file.
 
